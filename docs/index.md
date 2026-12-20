@@ -245,6 +245,8 @@ This build took many evenings and quite a few nights, and everything here is fre
 
 [![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-red.png)](https://www.buymeacoffee.com/themartas29)
 
+[buymeacoffee.com/themartas29](https://www.buymeacoffee.com/themartas29)
+
 ## Disclaimer
 
 This project is not affiliated with, endorsed by or connected to Audi or Bose. Audi, Bose and MMI are trademarks of their owners. Working on a car's 12 V system can start a fire or damage electronics. Use the right fuses, insulate everything and do it at your own risk.
