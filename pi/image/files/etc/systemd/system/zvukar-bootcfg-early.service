@@ -1,0 +1,14 @@
+[Unit]
+Description=zvukar: read settings.txt from the boot partition
+DefaultDependencies=no
+RequiresMountsFor=/boot/firmware
+After=local-fs.target
+Before=bluetooth.service bt-car-agent.service sysinit.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/zvukar-bootcfg early
+
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,3 @@
+# zvukar image: NetworkManager connections made by zvukar-bootcfg
+ZVUKAR_AP_CON=zvukar-ap
+ZVUKAR_WIFI_NETS="zvukar-wifi"

@@ -1,0 +1,13 @@
+[Unit]
+Description=zvukar: Wi-Fi, hotspot and SSH from settings.txt
+Wants=zvukar-bootcfg-early.service
+After=zvukar-bootcfg-early.service NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Nice=10
+ExecStart=/usr/local/sbin/zvukar-bootcfg late
+
+[Install]
+WantedBy=multi-user.target

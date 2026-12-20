@@ -1,0 +1,15 @@
+[Unit]
+Description=zvukar: one-time setup on the first boot of the image
+ConditionPathExists=!/var/lib/zvukar/firstboot.done
+Wants=bluetooth.service NetworkManager.service zvukar-bootcfg-early.service
+After=bluetooth.service NetworkManager.service systemd-user-sessions.service dbus.service rpi-resize.service zvukar-bootcfg-early.service
+
+[Service]
+# simple, not oneshot: the boot finishes normally (and cloud-init can run,
+# which is ordered after multi-user.target) while the setup works
+Type=simple
+ExecStart=/usr/local/sbin/zvukar-firstboot
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

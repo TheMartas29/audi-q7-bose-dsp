@@ -1,0 +1,163 @@
+#!/bin/bash
+# zvukar-bootcfg: apply /boot/firmware/zvukar/settings.txt at every boot.
+#
+#   zvukar-bootcfg parse [file]  print the cleaned settings as shell (tests)
+#   zvukar-bootcfg early         write /run/zvukar/settings.env + bt.env
+#                                (before bt-car-agent, no network needed)
+#   zvukar-bootcfg late          Wi-Fi, hotspot, SSH, login (after NetworkManager)
+#
+# The settings file is never sourced: every line is parsed, only known keys
+# are kept and values are checked. Everything applied here lives in RAM
+# (/run, NetworkManager "save no", runtime systemctl start), so it works the
+# same with the read-only overlay on and goes away when the line is removed.
+set -euo pipefail
+
+SETTINGS=${SETTINGS:-/boot/firmware/zvukar/settings.txt}
+RUN_DIR=${RUN_DIR:-/run/zvukar}
+ZUSER=${ZUSER:-pi}
+
+KEYS="BT_NAME WIFI_SSID WIFI_PSK WIFI_COUNTRY HOTSPOT_SSID HOTSPOT_PSK SSH SSH_KEY PASSWORD_HASH HOSTNAME ECHO_CANCEL READ_ONLY"
+
+log() { echo "zvukar-bootcfg: $*" >&2; }
+
+# defaults
+BT_NAME="zvukar DSP"; WIFI_SSID=""; WIFI_PSK=""; WIFI_COUNTRY=""
+HOTSPOT_SSID="zvukar"; HOTSPOT_PSK=""; SSH="0"; PASSWORD_HASH=""
+HOSTNAME_SET=""; ECHO_CANCEL="1"; READ_ONLY="1"
+SSH_KEYS=()
+
+parse() {
+  local f=$1 line key val
+  [[ -r $f ]] || { log "no $f, using defaults"; return 0; }
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}                       # Windows editors
+    line="${line#"${line%%[![:space:]]*}"}"  # leading space
+    [[ -z $line || $line == \#* ]] && continue
+    [[ $line == *=* ]] || { log "ignored line without '='"; continue; }
+    key=${line%%=*}; val=${line#*=}
+    key="${key%"${key##*[![:space:]]}"}"
+    val="${val%"${val##*[![:space:]]}"}"     # trailing space
+    val="${val#"${val%%[![:space:]]*}"}"     # leading space
+    if [[ ${#val} -ge 2 && ( ( $val == \"*\" ) || ( $val == \'*\' ) ) ]]; then
+      val=${val:1:${#val}-2}
+    fi
+    case " $KEYS " in *" $key "*) ;; *) log "unknown key '$key' ignored"; continue ;; esac
+    # no control characters anywhere
+    if [[ $val =~ [[:cntrl:]] ]]; then log "$key: control characters, ignored"; continue; fi
+    case $key in
+      BT_NAME)
+        if [[ -n $val && ${#val} -le 64 && $val != *[\"\\\$\`]* ]]; then BT_NAME=$val
+        else log "BT_NAME: 1-64 characters without \" \\ \$ \`, ignored"; fi ;;
+      WIFI_SSID)
+        if [[ ${#val} -le 32 ]]; then WIFI_SSID=$val; else log "WIFI_SSID too long"; fi ;;
+      WIFI_PSK)
+        if [[ -z $val || ( ${#val} -ge 8 && ${#val} -le 63 ) ]]; then WIFI_PSK=$val
+        else log "WIFI_PSK: 8-63 characters, ignored"; fi ;;
+      WIFI_COUNTRY)
+        if [[ $val =~ ^[A-Za-z]{2}$ ]]; then WIFI_COUNTRY=$(tr "[:lower:]" "[:upper:]" <<<"$val"); else log "WIFI_COUNTRY: two letters"; fi ;;
+      HOTSPOT_SSID)
+        if [[ -n $val && ${#val} -le 32 ]]; then HOTSPOT_SSID=$val; else log "HOTSPOT_SSID: 1-32 characters"; fi ;;
+      HOTSPOT_PSK)
+        if [[ -z $val || ( ${#val} -ge 8 && ${#val} -le 63 ) ]]; then HOTSPOT_PSK=$val
+        else log "HOTSPOT_PSK: 8-63 characters, hotspot off"; fi ;;
+      SSH|ECHO_CANCEL|READ_ONLY)
+        if [[ $val == 0 || $val == 1 ]]; then printf -v "$key" '%s' "$val"; else log "$key: 0 or 1"; fi ;;
+      SSH_KEY)
+        if [[ -z $val ]]; then :
+        elif [[ $val =~ ^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com)\ [A-Za-z0-9+/=]+(\ .*)?$ ]]; then
+          SSH_KEYS+=("$val")
+        else log "SSH_KEY: not an OpenSSH public key, ignored"; fi ;;
+      PASSWORD_HASH)
+        if [[ -z $val || $val =~ ^\$(y|gy|7|6|5|2b)\$[./A-Za-z0-9\$=]+$ ]]; then PASSWORD_HASH=$val
+        else log "PASSWORD_HASH: use the output of 'openssl passwd -6'"; fi ;;
+      HOSTNAME)
+        if [[ -z $val || $val =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then HOSTNAME_SET=$val
+        else log "HOSTNAME: a-z 0-9 and -, ignored"; fi ;;
+    esac
+  done <"$f"
+}
+
+dump() {
+  local k
+  printf 'BT_NAME=%q\nWIFI_SSID=%q\nWIFI_PSK=%q\nWIFI_COUNTRY=%q\n' "$BT_NAME" "$WIFI_SSID" "$WIFI_PSK" "$WIFI_COUNTRY"
+  printf 'HOTSPOT_SSID=%q\nHOTSPOT_PSK=%q\nSSH=%q\nPASSWORD_HASH=%q\n' "$HOTSPOT_SSID" "$HOTSPOT_PSK" "$SSH" "$PASSWORD_HASH"
+  printf 'HOSTNAME_SET=%q\nECHO_CANCEL=%q\nREAD_ONLY=%q\n' "$HOSTNAME_SET" "$ECHO_CANCEL" "$READ_ONLY"
+  printf 'SSH_KEYS=('
+  for k in "${SSH_KEYS[@]+"${SSH_KEYS[@]}"}"; do printf ' %q' "$k"; done
+  printf ' )\n'
+}
+
+early() {
+  install -d -m 700 "$RUN_DIR"
+  (umask 077; dump >"$RUN_DIR/settings.env")
+  # systemd EnvironmentFile for bt-car-agent (BT_NAME has no " \ $ `)
+  printf 'BT_ALIAS="%s"\n' "$BT_NAME" >"$RUN_DIR/bt.env"
+  chmod 644 "$RUN_DIR/bt.env"
+  log "bluetooth name: $BT_NAME"
+}
+
+wifi() {
+  local want=0
+  nmcli connection delete zvukar-wifi >/dev/null 2>&1 || true
+  nmcli connection delete zvukar-ap >/dev/null 2>&1 || true
+  if [[ -n $WIFI_SSID || -n $HOTSPOT_PSK ]]; then want=1; fi
+  if [[ $want == 0 ]]; then
+    # keep a network made by Raspberry Pi Imager (netplan) working
+    if grep -qx 802-11-wireless <<<"$(nmcli -t -f TYPE connection show 2>/dev/null)"; then
+      log "no Wi-Fi in settings.txt, keeping the existing Wi-Fi connection"
+    else
+      nmcli radio wifi off || true
+      log "no Wi-Fi configured: radio off (more air time for Bluetooth)"
+    fi
+    return 0
+  fi
+  if [[ -n $WIFI_COUNTRY ]]; then iw reg set "$WIFI_COUNTRY" || true; fi
+  rfkill unblock wifi || true
+  nmcli radio wifi on || true
+  if [[ -n $WIFI_SSID ]]; then
+    local sec=()
+    if [[ -n $WIFI_PSK ]]; then sec=(wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$WIFI_PSK"); fi
+    nmcli connection add save no type wifi ifname wlan0 con-name zvukar-wifi ssid "$WIFI_SSID" \
+      "${sec[@]}" connection.autoconnect yes connection.autoconnect-priority 10 \
+      connection.autoconnect-retries 0 >/dev/null
+    log "Wi-Fi network '$WIFI_SSID' added"
+  fi
+  if [[ -n $HOTSPOT_PSK ]]; then
+    nmcli connection add save no type wifi ifname wlan0 con-name zvukar-ap ssid "$HOTSPOT_SSID" \
+      802-11-wireless.mode ap 802-11-wireless.band bg 802-11-wireless.channel 6 \
+      ipv4.method shared ipv4.addresses 10.42.0.1/24 ipv6.method disabled \
+      wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$HOTSPOT_PSK" \
+      connection.autoconnect yes connection.autoconnect-priority 0 >/dev/null
+    log "hotspot '$HOTSPOT_SSID' added (fallback)"
+  fi
+}
+
+login() {
+  local home
+  home=$(getent passwd "$ZUSER" | cut -d: -f6)
+  if [[ -n $PASSWORD_HASH ]]; then
+    usermod -p "$PASSWORD_HASH" "$ZUSER"
+    log "password for $ZUSER set from settings.txt"
+  fi
+  if ((${#SSH_KEYS[@]})); then
+    install -d -m 700 -o "$ZUSER" -g "$ZUSER" "$home/.ssh"
+    printf '%s\n' "${SSH_KEYS[@]}" >"$home/.ssh/authorized_keys"
+    chown "$ZUSER:$ZUSER" "$home/.ssh/authorized_keys"
+    chmod 600 "$home/.ssh/authorized_keys"
+    log "${#SSH_KEYS[@]} ssh key(s) for $ZUSER"
+  fi
+  if [[ $SSH == 1 ]]; then
+    systemctl start ssh.service && log "ssh started"
+  fi
+}
+
+case ${1:-} in
+  parse) parse "${2:-$SETTINGS}"; dump ;;
+  early) parse "$SETTINGS"; early ;;
+  late)
+    parse "$SETTINGS"
+    wifi || log "wifi setup failed"
+    login || log "login setup failed"
+    ;;
+  *) echo "usage: $0 parse [file] | early | late" >&2; exit 2 ;;
+esac

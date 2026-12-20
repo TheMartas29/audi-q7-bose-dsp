@@ -1,0 +1,24 @@
+# GitHub Pages: Settings > Pages > Deploy from branch > main, folder /docs
+title: "audi q7 bose dsp"
+description: "Replacing a locked Bose amplifier in an Audi Q7 with a Raspberry Pi DSP"
+# set url to https://<user>.github.io and baseurl to /<repo> so canonical and og:image are absolute
+url: "https://themartas29.github.io"
+baseurl: "/audi-q7-bose-dsp"
+theme: minima
+minima:
+  skin: classic
+plugins:
+  - jekyll-seo-tag
+  - jekyll-optional-front-matter
+# default social image (og:image), absolute via url + baseurl
+image: /photos/14_final_install_top_view.jpg
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+exclude:
+  - diagrams/src
+  - RYCHLY_START_PI.md
+  - USB_HUB_RESERSE.md
+  - "*.py"
+  - zvukar_profily.json
+header_pages: []

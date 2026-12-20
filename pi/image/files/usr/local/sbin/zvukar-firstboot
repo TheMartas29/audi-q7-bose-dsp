@@ -1,0 +1,91 @@
+#!/bin/bash
+# zvukar-firstboot: one-time setup on the first boot of the zvukar image.
+#
+# Runs the same scripts as a manual install (pi/setup_*.sh, copied to
+# /opt/zvukar-setup at build time). All packages are already in the image,
+# so no network is needed. Then it switches the read-only overlay on and
+# reboots. Takes about 5 minutes on a Pi Zero 2 W; the green LED blinks as a
+# heartbeat meanwhile. Log: /boot/firmware/zvukar/firstboot.log
+#
+# If the power goes off in the middle, the next boot starts it again (every
+# step is idempotent). The marker /var/lib/zvukar/firstboot.done stops it.
+set -euo pipefail
+
+SRC=${SRC:-/opt/zvukar-setup}
+DONE=/var/lib/zvukar/firstboot.done
+BOOTDIR=/boot/firmware
+LOG=$BOOTDIR/zvukar/firstboot.log
+# shellcheck disable=SC1091
+ZUSER=$(. "$SRC/image.env"; echo "$ZVUKAR_USER")
+
+mount -o remount,rw "$BOOTDIR" 2>/dev/null || true
+install -d "$BOOTDIR/zvukar"
+exec > >(tee -a "$LOG") 2>&1
+echo "=== zvukar first boot $(date -u +%FT%TZ) image $(cat /etc/zvukar-image-version 2>/dev/null || echo ?)"
+
+led() {   # heartbeat while working, back to the default (mmc0) at the end
+  local l
+  for l in /sys/class/leds/ACT /sys/class/leds/led0; do
+    if [[ -w $l/trigger ]]; then echo "$1" >"$l/trigger" 2>/dev/null || true; fi
+  done
+}
+fail() {
+  echo "!!! first boot setup FAILED at: $BASH_COMMAND (line $1)"
+  echo "!!! the next boot tries again; send this log when asking for help"
+  led default-on
+  sync
+}
+trap 'fail $LINENO' ERR
+led heartbeat
+
+# Raspberry Pi Imager customisation (cloud-init: user, Wi-Fi, ssh) runs first
+if command -v cloud-init >/dev/null && [[ ! -e /etc/cloud/cloud-init.disabled ]]; then
+  echo "== waiting for cloud-init"
+  timeout 900 cloud-init status --wait >/dev/null 2>&1 || true
+fi
+
+/usr/local/sbin/zvukar-bootcfg early
+# shellcheck disable=SC1091
+. /run/zvukar/settings.env
+NAME=$HOSTNAME_SET
+if [[ -z $NAME ]]; then
+  NAME=$(hostname)
+  # stock name -> ours; a name chosen in Raspberry Pi Imager stays
+  if [[ $NAME == raspberrypi ]]; then NAME=zvukar; fi
+fi
+
+export ZVUKAR_USER=$ZUSER ZUSER BT_NAME ZVUKAR_HOSTNAME=$NAME ENABLE_AEC=$ECHO_CANCEL
+export DEBIAN_FRONTEND=noninteractive
+
+echo "== 1/4 bluetooth audio (setup_bt_audio.sh)"
+bash "$SRC/setup_bt_audio.sh"
+echo "== 2/4 dsp + ble control (setup_dsp.sh)"
+bash "$SRC/setup_dsp.sh"
+echo "== 3/4 car mode (setup_car_mode.sh, no hotspot here: settings.txt does it)"
+NO_AP=1 bash "$SRC/setup_car_mode.sh"
+echo "== 4/4 fast boot (setup_fast_boot.sh apply)"
+bash "$SRC/setup_fast_boot.sh" apply
+
+# the overlay needs overlayroot inside the initramfs (setup_fast_boot.sh
+# rebuilt it above; rebuild here only if that was switched off)
+KVER=$(uname -r)
+if [[ $READ_ONLY == 1 ]] && ! grep -q overlayroot <<<"$(lsinitramfs "$BOOTDIR/initramfs8" 2>/dev/null)"; then
+  echo "== initramfs with overlayroot"
+  update-initramfs -u -k "$KVER"
+fi
+
+install -d /var/lib/zvukar
+date -u +%FT%TZ >"$DONE"
+systemctl disable zvukar-firstboot.service >/dev/null 2>&1 || true
+sync
+
+if [[ $READ_ONLY == 1 ]]; then
+  echo "== read-only overlay on"
+  bash "$SRC/setup_car_mode.sh" overlay-on
+else
+  echo "== READ_ONLY=0: root file system stays writable"
+fi
+echo "=== done $(date -u +%FT%TZ), rebooting. Pair your phone with \"$BT_NAME\"."
+led mmc0
+sync
+systemctl reboot

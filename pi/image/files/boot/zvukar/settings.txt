@@ -1,0 +1,47 @@
+# zvukar settings
+#
+# This file is on the boot partition (the small FAT partition you see on any
+# computer after writing the card). Edit it with any text editor, save, put the
+# card back in the Pi. It is read at every boot. Lines starting with # are
+# ignored. Write KEY=value, no spaces around "=". Quotes are optional.
+#
+# Changes take effect at the next boot. HOSTNAME, ECHO_CANCEL and READ_ONLY
+# are only used at the very first boot.
+
+# Bluetooth name shown on your phone.
+BT_NAME=zvukar DSP
+
+# --- Wi-Fi (optional, not needed for music or the zvukar app) -------------
+# Wi-Fi and Bluetooth share one radio on the Pi Zero 2 W. With no Wi-Fi set
+# here the Wi-Fi radio is switched off, which keeps Bluetooth audio cleanest.
+#
+# Join an existing network (home Wi-Fi or a phone hotspot), for SSH and updates:
+#WIFI_SSID=MyNetwork
+#WIFI_PSK=my-wifi-password
+# Two-letter country code, needed by the Wi-Fi driver (CZ, DE, GB, US, ...):
+#WIFI_COUNTRY=CZ
+#
+# Own hotspot, used when the network above is not around (e.g. in the car).
+# The password must have at least 8 characters. Pi address: 10.42.0.1
+#HOTSPOT_SSID=zvukar
+#HOTSPOT_PSK=
+
+# --- Remote login (off by default) ----------------------------------------
+# SSH=1 starts the SSH server. You also need a way to log in, one of:
+#  SSH_KEY       your public key (one line, e.g. "ssh-ed25519 AAAA... me@laptop");
+#                repeat the line for more keys
+#  PASSWORD_HASH a password hash for user "pi", make one with:
+#                openssl passwd -6
+# Without either of them nobody can log in.
+SSH=0
+#SSH_KEY=
+#PASSWORD_HASH=
+
+# --- First boot only --------------------------------------------------------
+# Network name of the Pi (zvukar.local).
+HOSTNAME=zvukar
+# Echo cancellation for hands-free calls (1 on, 0 off).
+ECHO_CANCEL=1
+# Read-only root file system after setup (1 recommended in a car: safe when
+# the power is cut). 0 keeps it writable (for development).
+READ_ONLY=1

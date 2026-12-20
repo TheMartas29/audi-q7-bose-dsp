@@ -1,0 +1,67 @@
+# Build the ready-to-flash zvukar Raspberry Pi image (pi/image/README.md).
+# Runs on GitHub's free arm64 runner (public repos), so no qemu is needed.
+#   - checks on every change under pi/
+#   - full image on "Run workflow" (artifact) or on a tag image-v* (release)
+name: pi image
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["image-v*"]
+  pull_request:
+    paths: ["pi/**", "docs/zvukar_profily.json", ".github/workflows/pi-image.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - run: bash pi/image/tests/run_all.sh
+      - name: python tests
+        run: |
+          cd pi && python3 -m unittest discover -s tests
+          cd dsp && python3 -m unittest discover -s tests
+
+  image:
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/image-v')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: tools
+        run: sudo apt-get update && sudo apt-get install -y xz-utils fdisk e2fsprogs dosfstools curl
+      - name: cache base image
+        uses: actions/cache@v4
+        with:
+          path: pi/image/work/*.img.xz
+          key: base-${{ hashFiles('pi/image/config.env') }}
+      - name: build
+        run: |
+          V="${GITHUB_REF_NAME#image-}"
+          [ "$GITHUB_REF_TYPE" = tag ] || V="$(git describe --tags --always)"
+          sudo pi/image/build.sh --version "$V"
+          sudo chown -R "$USER" pi/image/out
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: zvukar-image
+          path: pi/image/out/*
+          compression-level: 0
+          retention-days: 14
+      - name: release
+        if: startsWith(github.ref, 'refs/tags/image-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" pi/image/out/*.img.xz pi/image/out/*.sha256 \
+            --title "zvukar image $GITHUB_REF_NAME" \
+            --notes "Raspberry Pi Zero 2 W image. Write the .img.xz with Raspberry Pi Imager or balenaEtcher. Setup and settings: pi/image/README.md"

@@ -1,0 +1,19 @@
+; MOST25 pasivni odposlech: surove prevzorkovani jednoho pinu.
+;
+; Jedna instrukce = jeden vzorek. Pri clkdiv 1 a clk_sys 300 MHz je to
+; 300 Msps, tj. ~6,6 vzorku na UI (UI = 1/(2*512*44100) = 22,14 ns).
+; Autopush po 32 bitech, posun doprava => prvni vzorek slova je bit 0.
+; DMA vybira RX FIFO (spojeny na 8 slov) do RAM.
+
+.program sampler
+.wrap_target
+    in pins, 1
+.wrap
+
+; Samotest na stole: generator biphase-mark z RAM na GP4 (propojit dratem na GP2).
+; Jeden bit bufferu = uroven linky po dobu jednoho UI, 6 taktu PIO na UI,
+; delicka nastavena na 44,1 kHz ramce (zlomkova => jitter 1 takt, ~0,15 UI).
+.program bmcgen
+.wrap_target
+    out pins, 1 [5]
+.wrap

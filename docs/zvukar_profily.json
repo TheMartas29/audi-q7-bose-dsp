@@ -1,0 +1,1152 @@
+{
+  "version": 1,
+  "generated": "2026-12-13",
+  "doc": "docs/ZVUKAR_UX_A_ZVUK.md",
+  "meta": {
+    "speed_of_sound_m_s": 343,
+    "eq10_freqs_hz": [
+      31,
+      63,
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000
+    ],
+    "filters": "LR4 (24 dB/okt)",
+    "distances_cm_driver": {
+      "dash_l": 90,
+      "dash_r": 135,
+      "front_door_l": 85,
+      "front_door_r": 140,
+      "rear_door_l": 95,
+      "rear_door_r": 140,
+      "pillar_l": 215,
+      "pillar_r": 235,
+      "sub_center": 240
+    },
+    "distances_source": "ODHAD (Q7 4L, levostranne rizeni, hlava ridice); premerit metrem",
+    "center_distance_cm_driver": 100,
+    "estimate_flags": "vsechna cisla v profilech jsou ODHAD startovnich hodnot, ne tovarni data Bose; viz ZVUKAR_UX_A_ZVUK.md",
+    "safety": {
+      "channel_gain_max_db": 0,
+      "eq10_boost_max_db": 7,
+      "preamp_rule": "preamp_db = -max(kladny eq10 zisk)"
+    }
+  },
+  "profiles": [
+    {
+      "id": "bose",
+      "name": "bose",
+      "eq10": [
+        2,
+        5,
+        4,
+        1,
+        0,
+        -1,
+        -1.5,
+        -1,
+        -1.5,
+        -3
+      ],
+      "loudness": true,
+      "global": {
+        "balance": 0.0,
+        "fader": 0.0,
+        "sub_db": 0.0,
+        "bass_db": 0.0,
+        "treble_db": 0.0
+      },
+      "channels": {
+        "dash_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "dash_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "front_door_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "front_door_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "rear_door_l": {
+          "gain_db": -8,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "rear_door_r": {
+          "gain_db": -8,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_l": {
+          "gain_db": -10,
+          "delay_ms": 2.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_r": {
+          "gain_db": -10,
+          "delay_ms": 2.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "sub_center": {
+          "gain_db": -10,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 25
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": true
+        }
+      },
+      "sub_ready": {
+        "note": "az bude sub: zapnout sub_center (mute false), predni dvere HPF 60 Hz, zadni dvere HPF 70 Hz, eq10 31 Hz +2 dB",
+        "channels": {
+          "front_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "front_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "rear_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          },
+          "rear_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          }
+        },
+        "eq10_delta": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "preamp_db": -5
+    },
+    {
+      "id": "neutralni",
+      "name": "neutralni",
+      "eq10": [
+        1,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1.5
+      ],
+      "loudness": false,
+      "global": {
+        "balance": 0.0,
+        "fader": 0.0,
+        "sub_db": 0.0,
+        "bass_db": 0.0,
+        "treble_db": 0.0
+      },
+      "channels": {
+        "dash_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "dash_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "front_door_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "front_door_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "rear_door_l": {
+          "gain_db": -9,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "rear_door_r": {
+          "gain_db": -9,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_l": {
+          "gain_db": -12,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_r": {
+          "gain_db": -12,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "sub_center": {
+          "gain_db": -10,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 25
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": true
+        }
+      },
+      "sub_ready": {
+        "note": "az bude sub: zapnout sub_center (mute false), predni dvere HPF 60 Hz, zadni dvere HPF 70 Hz, eq10 31 Hz +2 dB",
+        "channels": {
+          "front_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "front_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "rear_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          },
+          "rear_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          }
+        },
+        "eq10_delta": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "preamp_db": -2
+    },
+    {
+      "id": "basy",
+      "name": "basy",
+      "eq10": [
+        2,
+        7,
+        5,
+        1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "loudness": false,
+      "global": {
+        "balance": 0.0,
+        "fader": 0.0,
+        "sub_db": 3.0,
+        "bass_db": 0.0,
+        "treble_db": 0.0
+      },
+      "channels": {
+        "dash_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "dash_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "front_door_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "front_door_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "rear_door_l": {
+          "gain_db": -8,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "rear_door_r": {
+          "gain_db": -8,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_l": {
+          "gain_db": -11,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_r": {
+          "gain_db": -11,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "sub_center": {
+          "gain_db": -10,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 25
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": true
+        }
+      },
+      "sub_ready": {
+        "note": "az bude sub: zapnout sub_center (mute false), predni dvere HPF 60 Hz, zadni dvere HPF 70 Hz, eq10 31 Hz +2 dB",
+        "channels": {
+          "front_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "front_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "rear_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          },
+          "rear_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          }
+        },
+        "eq10_delta": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "preamp_db": -7
+    },
+    {
+      "id": "hlas",
+      "name": "hlas",
+      "eq10": [
+        -6,
+        -4,
+        -2,
+        0,
+        1,
+        2,
+        3,
+        2,
+        0,
+        -2
+      ],
+      "loudness": false,
+      "global": {
+        "balance": 0.0,
+        "fader": 0.0,
+        "sub_db": -6.0,
+        "bass_db": 0.0,
+        "treble_db": 0.0
+      },
+      "channels": {
+        "dash_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "dash_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "front_door_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 80
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "front_door_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 80
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "rear_door_l": {
+          "gain_db": -12,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 100
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "rear_door_r": {
+          "gain_db": -12,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 100
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_l": {
+          "gain_db": -18,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_r": {
+          "gain_db": -18,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "sub_center": {
+          "gain_db": -10,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 25
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": true
+        }
+      },
+      "sub_ready": {
+        "note": "az bude sub: zapnout sub_center (mute false), predni dvere HPF 60 Hz, zadni dvere HPF 70 Hz, eq10 31 Hz +2 dB",
+        "channels": {
+          "front_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "front_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "rear_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          },
+          "rear_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          }
+        },
+        "eq10_delta": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "preamp_db": -3
+    },
+    {
+      "id": "ridic",
+      "name": "ridic",
+      "eq10": [
+        1,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -0.5,
+        -1.5
+      ],
+      "loudness": true,
+      "global": {
+        "balance": 0.0,
+        "fader": 0.0,
+        "sub_db": 0.0,
+        "bass_db": 0.0,
+        "treble_db": 0.0
+      },
+      "channels": {
+        "dash_l": {
+          "gain_db": -8.5,
+          "delay_ms": 4.37,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "dash_r": {
+          "gain_db": -6,
+          "delay_ms": 3.06,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "front_door_l": {
+          "gain_db": -8.5,
+          "delay_ms": 4.52,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "front_door_r": {
+          "gain_db": -6,
+          "delay_ms": 2.92,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "rear_door_l": {
+          "gain_db": -12,
+          "delay_ms": 6.23,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "rear_door_r": {
+          "gain_db": -12,
+          "delay_ms": 4.92,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_l": {
+          "gain_db": -18,
+          "delay_ms": 2.73,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_r": {
+          "gain_db": -18,
+          "delay_ms": 2.15,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "sub_center": {
+          "gain_db": -10,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 25
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": true
+        }
+      },
+      "sub_ready": {
+        "note": "az bude sub: zapnout sub_center (mute false), predni dvere HPF 60 Hz, zadni dvere HPF 70 Hz, eq10 31 Hz +2 dB",
+        "channels": {
+          "front_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "front_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "rear_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          },
+          "rear_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          }
+        },
+        "eq10_delta": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "preamp_db": -3
+    },
+    {
+      "id": "vsichni",
+      "name": "vsichni",
+      "eq10": [
+        1,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -0.5,
+        -1.5
+      ],
+      "loudness": true,
+      "global": {
+        "balance": 0.0,
+        "fader": 0.0,
+        "sub_db": 0.0,
+        "bass_db": 0.0,
+        "treble_db": 0.0
+      },
+      "channels": {
+        "dash_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "dash_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 250
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "front_door_l": {
+          "gain_db": -6.0,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "front_door_r": {
+          "gain_db": -6,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 45
+          },
+          "lpf": {
+            "on": true,
+            "freq": 250
+          },
+          "mute": false
+        },
+        "rear_door_l": {
+          "gain_db": -7,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "rear_door_r": {
+          "gain_db": -7,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 50
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_l": {
+          "gain_db": -9,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "pillar_r": {
+          "gain_db": -9,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 150
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": false
+        },
+        "sub_center": {
+          "gain_db": -10,
+          "delay_ms": 0.0,
+          "hpf": {
+            "on": true,
+            "freq": 25
+          },
+          "lpf": {
+            "on": false,
+            "freq": 20000
+          },
+          "mute": true
+        }
+      },
+      "sub_ready": {
+        "note": "az bude sub: zapnout sub_center (mute false), predni dvere HPF 60 Hz, zadni dvere HPF 70 Hz, eq10 31 Hz +2 dB",
+        "channels": {
+          "front_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "front_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 60
+            }
+          },
+          "rear_door_l": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          },
+          "rear_door_r": {
+            "hpf": {
+              "on": true,
+              "freq": 70
+            }
+          }
+        },
+        "eq10_delta": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "preamp_db": -3
+    }
+  ]
+}
